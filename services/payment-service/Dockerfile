@@ -15,4 +15,6 @@ USER app
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=3s --start-period=45s --retries=5 \
   CMD wget -qO- http://localhost:8080/actuator/health | grep -q '"status":"UP"' || exit 1
+# Avro 1.12 blocks generated event classes unless their package is trusted
+ENV JDK_JAVA_OPTIONS="-Dorg.apache.avro.SERIALIZABLE_PACKAGES=com.messeb.ridesaga.events"
 ENTRYPOINT ["java", "-jar", "app.jar"]

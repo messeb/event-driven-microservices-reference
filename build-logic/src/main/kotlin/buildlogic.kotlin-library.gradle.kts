@@ -32,6 +32,8 @@ dependencies {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    // Avro 1.12 blocks generated event classes unless their package is trusted
+    systemProperty("org.apache.avro.SERIALIZABLE_PACKAGES", "com.messeb.ridesaga.events")
     usesService(testSuiteLimiter)
     testLogging {
         events("failed", "skipped")
