@@ -1,25 +1,19 @@
 version: 2
 
-# Two grouped pull requests instead of one PR per dependency:
-#   minor-and-patch    — safe library + base-image bumps (gradle, docker)
-#   major-and-pipeline — CI pipeline updates (github-actions, typically majors)
-# Note: gradle majors (rare) cannot join a second multi-ecosystem group and
-# arrive as individual PRs.
+# One pull request for everything: a single multi-ecosystem group covers
+# gradle, docker and github-actions, so Dependabot opens exactly one PR
+# per update cycle containing all dependency bumps.
 multi-ecosystem-groups:
-  minor-and-patch:
-    schedule:
-      interval: weekly
-  major-and-pipeline:
+  all-dependencies:
     schedule:
       interval: weekly
 
 updates:
   - package-ecosystem: gradle
     directory: /
-    open-pull-requests-limit: 2
-    multi-ecosystem-group: minor-and-patch
+    open-pull-requests-limit: 1
+    multi-ecosystem-group: all-dependencies
     patterns: ["*"]
-    update-types: ["minor", "patch"]
     ignore:
       # the Avro codegen plugin does not support Gradle 9 — keep the wrapper on 8.x
       - dependency-name: gradle
@@ -34,9 +28,8 @@ updates:
       - /services/payment-service
       - /services/notification-service
     open-pull-requests-limit: 1
-    multi-ecosystem-group: minor-and-patch
+    multi-ecosystem-group: all-dependencies
     patterns: ["*"]
-    update-types: ["minor", "patch"]
     ignore:
       # the project targets Java 21 (Gradle toolchain) — no automatic JRE major bumps
       - dependency-name: eclipse-temurin
@@ -45,5 +38,5 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     open-pull-requests-limit: 1
-    multi-ecosystem-group: major-and-pipeline
+    multi-ecosystem-group: all-dependencies
     patterns: ["*"]
